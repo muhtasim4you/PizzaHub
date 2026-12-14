@@ -49,18 +49,18 @@ BETTER_AUTH_URL=http://localhost:3000
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
-NEXT_PUBLIC_API_URL=http://localhost:5000
-NEXT_PUBLIC_IMGBB_API_KEY=
+NEXT_PUBLIC_API_URL=http://localhost:8000
+IMGBB_API_KEY=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 ```
 
-Stripe secret keys, MongoDB credentials and ImgBB credentials must remain server-side. Only public publishable values belong in `NEXT_PUBLIC_*` variables.
+Stripe secret keys, MongoDB credentials and the ImgBB API key must remain server-side. Menu image uploads use a vendor-authenticated Next.js route handler so the ImgBB key is never sent to the browser. `NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000` during development and must be explicitly configured for production.
 
 ## Challenge implementation
 
 ### Advanced menu search and sorting
 
-The browse page sends a live text search and category/location filters against the client-side result set. Supported sort modes are featured, price ascending and price descending. When `NEXT_PUBLIC_API_URL` is configured, public menu data is requested from `GET /api/menu`, then optional search parameters are applied to the returned collection:
+The browse page sends live text search and category/location filters to the backend. Supported sort modes are featured, price ascending and price descending. The public menu data is requested from `GET /api/menu` with these query parameters:
 
 ```text
 GET /api/menu?search=<name>&category=<category>&location=<location>&sort=price-asc|price-desc
@@ -68,7 +68,7 @@ GET /api/menu?search=<name>&category=<category>&location=<location>&sort=price-a
 
 ### JWT and role verification
 
-The frontend consumes protected APIs only through `apiFetch`, which sends browser credentials. The Express backend should verify the Better Auth/JWT bearer session or HTTP-only cookie, derive the user ID and role from the verified token, reject invalid or expired tokens with `401`, and reject wrong roles or unauthorized resource owners with `403`.
+The frontend consumes protected APIs through `apiFetch`, which requests a signed Better Auth JWT and sends it as a bearer token alongside browser credentials. The Express backend verifies the token against the Better Auth JWKS endpoint, derives the user ID and role from the verified token, rejects invalid or expired tokens with `401`, and rejects wrong roles or unauthorized resource owners with `403`.
 
 Dashboard routes provide role guards for navigation and loading states, but access control is also enforced by protected backend routes. Recommended middleware flow:
 
@@ -93,6 +93,8 @@ PATCH  /api/orders/:id/cancel
 PATCH  /api/profile
 POST   /api/subscription/checkout
 ```
+
+`POST /api/uploads/images` is a same-origin Next.js route that checks the vendor session and uploads the submitted image to ImgBB using the server-only `IMGBB_API_KEY`.
 
 ## Production checks
 

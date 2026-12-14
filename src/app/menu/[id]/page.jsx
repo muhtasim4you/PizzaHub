@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CalendarDays, MapPin, Star, X } from "lucide-react";
 import { toast } from "sonner";
-import { menuItems } from "@/data/menu";
 import { useSession } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 
@@ -12,15 +11,16 @@ export default function ItemDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
   const { data: session } = useSession();
-  const [item, setItem] = useState(menuItems.find((entry) => entry.id === id));
+  const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [orderOpen, setOrderOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     apiFetch(`/api/menu/${id}`)
       .then((data) => { if (data?.item) setItem(data.item); })
-      .catch(() => {})
+      .catch((error) => setLoadError(error.message))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -28,7 +28,11 @@ export default function ItemDetailsPage() {
     event.preventDefault();
     setSubmitting(true);
     try {
-      await apiFetch("/api/orders", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) });
+      const order = Object.fromEntries(new FormData(event.currentTarget));
+      await apiFetch("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({ ...order, itemId: item.id }),
+      });
       toast.success("Order request sent to the kitchen.");
       setOrderOpen(false);
     } catch (error) {
@@ -51,7 +55,7 @@ export default function ItemDetailsPage() {
   }
 
   if (loading) return <div className="page-loader"><span className="spinner" />Loading menu item...</div>;
-  if (!item) return <div className="error-page"><p className="eyebrow">Item unavailable</p><h1>This pizza could not be found</h1><button className="button dark-button" onClick={() => router.push("/menu")}>Back to menu</button></div>;
+  if (!item) return <div className="error-page"><p className="eyebrow">Item unavailable</p><h1>This pizza could not be found</h1><p>{loadError || "This item is not available in the approved menu."}</p><button className="button dark-button" onClick={() => router.push("/menu")}>Back to menu</button></div>;
 
   return (
     <section className="detail-page">

@@ -1,42 +1,56 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal } from "lucide-react";
 import MenuCard from "@/components/MenuCard";
-import { categories, menuItems } from "@/data/menu";
+import { categories } from "@/data/menu";
 import { apiFetch } from "@/lib/api";
 
 export default function MenuPage() {
   const params = useSearchParams();
-  const [items, setItems] = useState(menuItems);
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(params.get("search") || "");
   const [category, setCategory] = useState(params.get("category") || "");
-  const [location, setLocation] = useState("");
-  const [sort, setSort] = useState("featured");
+  const [location, setLocation] = useState(params.get("location") || "");
+  const [sort, setSort] = useState(
+    params.get("sort") === "price-asc"
+      ? "price-low"
+      : params.get("sort") === "price-desc"
+        ? "price-high"
+        : "featured",
+  );
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
-    apiFetch("/api/menu")
-      .then((data) => { if (active && Array.isArray(data?.items)) setItems(data.items); })
-      .finally(() => { if (active) setLoading(false); })
-      .catch(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      const query = new URLSearchParams();
+      if (search.trim()) query.set("search", search.trim());
+      if (category) query.set("category", category);
+      if (location) query.set("location", location);
+      if (sort === "price-low") query.set("sort", "price-asc");
+      if (sort === "price-high") query.set("sort", "price-desc");
 
-  const filtered = useMemo(() => {
-    const result = items.filter((item) =>
-      (!search || item.name.toLowerCase().includes(search.toLowerCase())) &&
-      (!category || item.category === category) &&
-      (!location || item.location === location)
-    );
-    if (sort === "price-low") return [...result].sort((a, b) => a.price - b.price);
-    if (sort === "price-high") return [...result].sort((a, b) => b.price - a.price);
-    return result;
-  }, [items, search, category, location, sort]);
+      setLoading(true);
+      setError("");
+      apiFetch(`/api/menu${query.size ? `?${query}` : ""}`, { signal: controller.signal })
+        .then((data) => setItems(Array.isArray(data?.items) ? data.items : []))
+        .catch((requestError) => {
+          if (requestError.name !== "AbortError") setError(requestError.message);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, category, location, sort]);
 
-  const locations = [...new Set(items.map((item) => item.location))];
+  const locations = [...new Set(items.map((item) => item.location).filter(Boolean))];
 
   return (
     <section className="browse-page">
@@ -57,11 +71,13 @@ export default function MenuPage() {
           <button className="clear-filter" onClick={() => { setSearch(""); setCategory(""); setLocation(""); setSort("featured"); }}>Clear filters</button>
         </aside>
         <div className="browse-results">
-          <div className="result-count"><span>{filtered.length} items</span></div>
+          <div className="result-count"><span>{items.length} items</span></div>
           {loading ? (
             <div className="menu-grid"><div className="skeleton-card" /><div className="skeleton-card" /><div className="skeleton-card" /></div>
-          ) : filtered.length ? (
-            <div className="menu-grid">{filtered.map((item) => <MenuCard item={item} key={item.id} />)}</div>
+          ) : error ? (
+            <div className="empty-state"><h2>Could not load the menu</h2><p>{error}</p></div>
+          ) : items.length ? (
+            <div className="menu-grid">{items.map((item) => <MenuCard item={item} key={item.id} />)}</div>
           ) : (
             <div className="empty-state"><Search size={32} /><h2>No pizzas found</h2><p>Try another name, category or location.</p></div>
           )}

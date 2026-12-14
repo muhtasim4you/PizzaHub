@@ -1,12 +1,33 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Clock3, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import MenuCard from "@/components/MenuCard";
-import { categories, menuItems } from "@/data/menu";
+import { categories } from "@/data/menu";
+import { apiFetch } from "@/lib/api";
 
 export default function HomePage() {
+  const [featuredItems, setFeaturedItems] = useState([]);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [menuError, setMenuError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiFetch("/api/menu")
+      .then((data) => {
+        if (active) setFeaturedItems((data?.items || []).slice(0, 6));
+      })
+      .catch((error) => {
+        if (active) setMenuError(error.message);
+      })
+      .finally(() => {
+        if (active) setMenuLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
   return (
     <>
       <section className="hero">
@@ -30,13 +51,21 @@ export default function HomePage() {
             </div>
             <Link href="/menu" className="text-link">View full menu <ArrowRight size={16} /></Link>
           </div>
-          <div className="menu-grid">
-            {menuItems.slice(0, 6).map((item, index) => (
+          {menuLoading ? (
+            <div className="menu-grid"><div className="skeleton-card" /><div className="skeleton-card" /><div className="skeleton-card" /></div>
+          ) : menuError ? (
+            <div className="empty-state"><h2>Menu is temporarily unavailable</h2><p>{menuError}</p><Link className="text-link" href="/menu">Try browsing the menu <ArrowRight size={16} /></Link></div>
+          ) : featuredItems.length ? (
+            <div className="menu-grid">
+              {featuredItems.map((item, index) => (
               <motion.div key={item.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.06 }}>
                 <MenuCard item={item} />
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state"><h2>Fresh picks are on the way</h2><p>There are no approved menu items yet. Check back soon or explore local categories.</p></div>
+          )}
         </div>
       </section>
 
