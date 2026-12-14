@@ -60,8 +60,8 @@ export default function SignInPage() {
             <div className="auth-panel">
                 <div className="auth-card">
                     <p className="eyebrow">Welcome back</p>
-                    <h1>Come on in.</h1>
-                    <p className="auth-subtitle">Your next good read is just around the corner.</p>
+                    <h1>Ready for something hot?</h1>
+                    <p className="auth-subtitle">Sign in to order pizza or manage your kitchen.</p>
                     {error && <p className="form-alert" role="alert">{error}</p>}
                     <form className="auth-form" onSubmit={onSubmit}>
                         <label className="form-field">
@@ -74,14 +74,14 @@ export default function SignInPage() {
                         </label>
                         <div className="forgot-note">Forgot your password? Password recovery isn’t available yet.</div>
                         <button className="button button-primary auth-submit" type="submit" disabled={busy}>
-                            {busy ? "Signing you in…" : "Log in to BookNook"} <span aria-hidden="true">→</span>
+                            {busy ? "Signing you in…" : "Sign in"} <span aria-hidden="true">→</span>
                         </button>
                     </form>
                     <div className="auth-divider"><span>or continue with</span></div>
                     <button className="button button-google" type="button" onClick={handleGoogleSignIn} disabled={busy}>
                         <span className="google-g" aria-hidden="true">G</span> Continue with Google
                     </button>
-                    <p className="auth-switch">New to BookNook? <Link href="/sign-up">Create an account</Link></p>
+                    <p className="auth-switch">New to PizzaHub? <Link href="/sign-up">Create an account</Link></p>
                 </div>
             </div>
         </section>

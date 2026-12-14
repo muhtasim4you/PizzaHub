@@ -35,6 +35,7 @@ export default function SignUpPage() {
                 email: formData.get("email"),
                 image: formData.get("image").trim() || undefined,
                 password,
+                role: formData.get("role"),
             });
             if (signUpError) throw new Error(signUpError.message || "We couldn’t create your account.");
             router.push("/sign-in?registered=1");
@@ -68,9 +69,9 @@ export default function SignUpPage() {
             </div>
             <div className="auth-panel">
                 <div className="auth-card">
-                    <p className="eyebrow">Join the reading circle</p>
-                    <h1>Make a little room.</h1>
-                    <p className="auth-subtitle">Create your account and start sharing stories.</p>
+                    <p className="eyebrow">Join the neighborhood</p>
+                    <h1>Make tonight delicious.</h1>
+                    <p className="auth-subtitle">Create an account to order or start selling.</p>
                     {error && <p className="form-alert" role="alert">{error}</p>}
                     <form className="auth-form" onSubmit={onSubmit}>
                         <label className="form-field">
@@ -90,6 +91,11 @@ export default function SignUpPage() {
                             <input name="password" type="password" autoComplete="new-password" placeholder="At least 6 characters" required minLength={6} />
                             <small className="form-hint">At least 6 characters, with an uppercase and a lowercase letter.</small>
                         </label>
+                        <fieldset className="role-field">
+                            <legend>Account role</legend>
+                            <label><input type="radio" name="role" value="customer" defaultChecked /><span><strong>Customer</strong><small>Browse and order pizza</small></span></label>
+                            <label><input type="radio" name="role" value="vendor" /><span><strong>Vendor</strong><small>Manage a restaurant</small></span></label>
+                        </fieldset>
                         <button className="button button-primary auth-submit" type="submit" disabled={busy}>
                             {busy ? "Creating your account…" : "Create my account"} <span aria-hidden="true">→</span>
                         </button>
