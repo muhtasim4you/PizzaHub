@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { Camera, MessageCircle, Mail, MapPin, Phone } from "lucide-react";
 
 export default function SiteFooter() {
   return (
@@ -9,8 +9,8 @@ export default function SiteFooter() {
           <Link href="/" className="brand footer-brand"><span className="brand-mark">P</span><span>PizzaHub</span></Link>
           <p>Neighborhood pizza, delivered from local ovens to your door.</p>
           <div className="social-row">
-            <a href="#" aria-label="Instagram"><Instagram size={18} /></a>
-            <a href="#" aria-label="Facebook"><Facebook size={18} /></a>
+            <a href="#" aria-label="Instagram"><Camera size={18} /></a>
+            <a href="#" aria-label="Community"><MessageCircle size={18} /></a>
             <a href="mailto:hello@pizzahub.com" aria-label="Email"><Mail size={18} /></a>
           </div>
         </div>
