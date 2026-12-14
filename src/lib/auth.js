@@ -4,7 +4,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 
 const client = new MongoClient(process.env.DATABASE_URI);
-const db = client.db(process.env.MONGODB_DATABASE || "pizzahub");
+const db = client.db(process.env.MONGODB_DATABASE);
 
 export const auth = betterAuth({
     plugins: [jwt()],
@@ -46,6 +46,12 @@ export const auth = betterAuth({
     },
     emailAndPassword: {
         enabled: true,
+    },
+    socialProviders: {
+        google: {
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        },
     },
     session: {
         cookieCache: {
