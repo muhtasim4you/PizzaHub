@@ -35,7 +35,7 @@ export default function SignUpPage() {
                 email: formData.get("email"),
                 image: formData.get("image").trim() || undefined,
                 password,
-                role: formData.get("role"),
+                signupRole: formData.get("role"),
             });
             if (signUpError) throw new Error(signUpError.message || "We couldn’t create your account.");
             router.push("/sign-in?registered=1");

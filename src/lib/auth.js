@@ -14,6 +14,11 @@ export const auth = betterAuth({
                 type: "string",
                 required: false,
                 defaultValue: "customer",
+                input: false,
+            },
+            signupRole: {
+                type: "string",
+                required: false,
                 input: true,
             },
         },
@@ -21,12 +26,21 @@ export const auth = betterAuth({
     databaseHooks: {
         user: {
             create: {
-                before: async (user) => ({
-                    data: {
-                        ...user,
-                        role: user.role === "vendor" ? "vendor" : "customer",
-                    },
-                }),
+                before: async (user) => {
+                    const { signupRole, ...userData } = user;
+                    return {
+                        data: {
+                            ...userData,
+                            role: signupRole === "vendor" ? "vendor" : "customer",
+                        },
+                    };
+                },
+            },
+            update: {
+                before: async (user) => {
+                    const { role, signupRole, ...userData } = user;
+                    return { data: userData };
+                },
             },
         },
     },
@@ -35,9 +49,7 @@ export const auth = betterAuth({
     },
     session: {
         cookieCache: {
-            enabled: true,
-            strategy: "jwt",
-            maxAge: 7 * 24 * 60 * 60,
+            enabled: false,
         },
     },
     database: mongodbAdapter(db, {
