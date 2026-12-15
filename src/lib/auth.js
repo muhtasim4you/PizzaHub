@@ -21,6 +21,29 @@ export const auth = betterAuth({
                 required: false,
                 input: true,
             },
+            businessName: {
+                type: "string",
+                required: false,
+                input: false,
+            },
+            isPremium: {
+                type: "boolean",
+                required: false,
+                defaultValue: false,
+                input: false,
+            },
+            subscriptionStatus: {
+                type: "string",
+                required: false,
+                defaultValue: "free",
+                input: false,
+            },
+            blocked: {
+                type: "boolean",
+                required: false,
+                defaultValue: false,
+                input: false,
+            },
         },
     },
     databaseHooks: {
@@ -38,7 +61,14 @@ export const auth = betterAuth({
             },
             update: {
                 before: async (user) => {
-                    const { role, signupRole, ...userData } = user;
+                    const {
+                        role,
+                        signupRole,
+                        isPremium,
+                        subscriptionStatus,
+                        blocked,
+                        ...userData
+                    } = user;
                     return { data: userData };
                 },
             },

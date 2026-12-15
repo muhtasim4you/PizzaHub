@@ -68,7 +68,7 @@ GET /api/menu?search=<name>&category=<category>&location=<location>&sort=price-a
 
 ### JWT and role verification
 
-The frontend consumes protected APIs through `apiFetch`, which requests a signed Better Auth JWT and sends it as a bearer token alongside browser credentials. The Express backend verifies the token against the Better Auth JWKS endpoint, derives the user ID and role from the verified token, rejects invalid or expired tokens with `401`, and rejects wrong roles or unauthorized resource owners with `403`.
+The frontend consumes protected APIs through `apiFetch`, which requests a signed Better Auth JWT and sends it as a bearer token alongside browser credentials. The Express backend verifies the token against Better Auth's JWKS endpoint, resolves the current user role and blocked state from MongoDB, rejects invalid or expired tokens with `401`, and rejects blocked accounts, wrong roles, or unauthorized resource owners.
 
 Dashboard routes provide role guards for navigation and loading states, but access control is also enforced by protected backend routes. Recommended middleware flow:
 
@@ -78,7 +78,13 @@ Authorization/Cookie -> JWT verification -> authenticated user -> role middlewar
 
 ### Stripe premium subscription
 
-The vendor dashboard calls `POST /api/subscription/checkout`. The backend must create the Stripe Checkout Session for the authenticated vendor, redirect to Stripe, and activate Premium only after verified webhook events such as `checkout.session.completed`. Success and cancel pages are presentation routes and never activate subscriptions directly.
+The vendor dashboard calls `POST /api/subscription/checkout` to create a Stripe Checkout Session and `POST /api/subscription/portal` to manage an existing subscription. Premium is activated only after verified webhook events; success and cancel pages never activate subscriptions directly.
+
+The Express backend verifies `STRIPE_WEBHOOK_SECRET` signatures at
+`POST /api/subscription/webhook`. Configure Stripe to send checkout completion,
+subscription update/deletion, and invoice paid/failed events to this endpoint.
+Premium activation, featured placement, and transaction history are based on
+these verified events, not the browser redirect.
 
 ## API endpoints used by the frontend
 
@@ -93,7 +99,17 @@ GET    /api/orders
 PATCH  /api/orders/:id
 PATCH  /api/orders/:id/cancel
 PATCH  /api/profile
+GET    /api/profile
+GET    /api/vendor/menu
+GET    /api/vendor/stats
+GET    /api/admin/users
+PATCH  /api/admin/users/:id
+GET    /api/admin/menu
+GET    /api/admin/stats
+GET    /api/admin/transactions
 POST   /api/subscription/checkout
+POST   /api/subscription/portal
+POST   /api/subscription/webhook
 ```
 
 `POST /api/uploads/images` is a same-origin Next.js route that checks the vendor session and uploads the submitted image to ImgBB using the server-only `IMGBB_API_KEY`.
