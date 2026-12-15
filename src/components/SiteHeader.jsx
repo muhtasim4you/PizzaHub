@@ -64,6 +64,10 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="container nav-shell">
+        <Link href="/" className="brand" aria-label="PizzaHub home" onClick={closeMenus}>
+          <span className="brand-mark" aria-hidden="true">P</span>
+          <span>PizzaHub</span>
+        </Link>
         <nav className={navOpen ? "nav-links nav-open" : "nav-links"} id="site-navigation" aria-label="Main navigation">
           <Link className={pathname === "/" ? "active" : ""} href="/" onClick={closeMenus}>Home</Link>
           <Link className={pathname?.startsWith("/menu") ? "active" : ""} href="/menu" onClick={closeMenus}>Browse menu</Link>
