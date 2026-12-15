@@ -6,7 +6,7 @@ import { useSession } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 
 export default function ProfilePage() {
-  const { data: session } = useSession();
+  const { data: session, refetch } = useSession();
   const role = session?.user?.role || "customer";
 
   async function save(event) {
@@ -14,6 +14,7 @@ export default function ProfilePage() {
     const form = new FormData(event.currentTarget);
     try {
       await apiFetch("/api/profile", { method: "PATCH", body: JSON.stringify(Object.fromEntries(form)) });
+      await refetch();
       toast.success("Profile updated successfully.");
     } catch (error) {
       toast.error(error.message);
