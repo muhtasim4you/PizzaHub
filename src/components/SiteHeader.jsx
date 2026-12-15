@@ -108,7 +108,6 @@ export default function SiteHeader() {
                       <strong>{displayName}</strong>
                       <span>{user.email ? `${user.email} · ` : ""}{role}</span>
                     </div>
-                    <Link role="menuitem" href={`/dashboard/${role}`} onClick={closeMenus}>Dashboard</Link>
                     <Link role="menuitem" href="/dashboard/profile" onClick={closeMenus}>Profile settings</Link>
                     <button role="menuitem" type="button" onClick={logout}>Sign out</button>
                   </div>
