@@ -89,6 +89,8 @@ POST   /api/menu
 PATCH  /api/menu/:id
 DELETE /api/menu/:id
 POST   /api/orders
+GET    /api/orders
+PATCH  /api/orders/:id
 PATCH  /api/orders/:id/cancel
 PATCH  /api/profile
 POST   /api/subscription/checkout
