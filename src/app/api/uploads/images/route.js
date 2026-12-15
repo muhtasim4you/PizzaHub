@@ -6,10 +6,7 @@ const maxImageBytes = 8 * 1024 * 1024;
 export async function POST(request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) {
-    return Response.json({ message: "Sign in to upload menu images." }, { status: 401 });
-  }
-  if (session.user.role !== "vendor") {
-    return Response.json({ message: "Only vendors can upload menu images." }, { status: 403 });
+    return Response.json({ message: "Sign in to upload images." }, { status: 401 });
   }
 
   const apiKey = process.env.IMGBB_API_KEY;

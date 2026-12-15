@@ -54,7 +54,7 @@ IMGBB_API_KEY=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 ```
 
-Stripe secret keys, MongoDB credentials and the ImgBB API key must remain server-side. Menu image uploads use a vendor-authenticated Next.js route handler so the ImgBB key is never sent to the browser. `NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000` during development and must be explicitly configured for production.
+Stripe secret keys, MongoDB credentials and the ImgBB API key must remain server-side. Menu and profile image uploads use an authenticated Next.js route handler so the ImgBB key is never sent to the browser. Profile photos can be selected from the device and are uploaded to ImgBB when profile changes are saved; uploads must be images smaller than 8 MB. `NEXT_PUBLIC_API_URL` defaults to `http://localhost:8000` during development and must be explicitly configured for production.
 
 ## Challenge implementation
 
@@ -112,7 +112,7 @@ POST   /api/subscription/portal
 POST   /api/subscription/webhook
 ```
 
-`POST /api/uploads/images` is a same-origin Next.js route that checks the vendor session and uploads the submitted image to ImgBB using the server-only `IMGBB_API_KEY`.
+`POST /api/uploads/images` is a same-origin Next.js route that checks the user session and uploads the submitted image to ImgBB using the server-only `IMGBB_API_KEY`.
 
 ## Production checks
 
