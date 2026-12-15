@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BarChart3, ChevronDown, CircleUserRound, ClipboardList, CreditCard, LayoutDashboard, Menu, PackagePlus, Pizza, Store, Users, Utensils, X } from "lucide-react";
-import { signOut, useSession } from "@/lib/auth-client";
+import { BarChart3, CircleUserRound, ClipboardList, CreditCard, LayoutDashboard, Menu, PackagePlus, Pizza, Store, Users, Utensils, X } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 
 const links = {
   vendor: [
@@ -31,7 +31,6 @@ export default function DashboardShell({ role = "customer", title, children }) {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
 
   useEffect(() => {
     if (!isPending && !session?.user) router.replace(`/sign-in?callbackURL=${encodeURIComponent(pathname)}`);
@@ -45,12 +44,6 @@ export default function DashboardShell({ role = "customer", title, children }) {
   if (!session?.user) return null;
 
   const items = links[role] || links.customer;
-  const user = session.user;
-
-  async function logout() {
-    await signOut();
-    router.replace("/");
-  }
 
   return (
     <div className="dashboard-layout">
@@ -67,13 +60,6 @@ export default function DashboardShell({ role = "customer", title, children }) {
         <header className="dashboard-header">
           <button className="dash-menu" onClick={() => setOpen(true)} aria-label="Open dashboard menu"><Menu /></button>
           <h1>{title}</h1>
-          <div className="dash-profile">
-            <button onClick={() => setProfileOpen(!profileOpen)}>
-              {user.image ? <img src={user.image} alt="" /> : <span>{(user.name || "U")[0]}</span>}
-              <div><strong>{user.name || "PizzaHub User"}</strong><small>{role}</small></div><ChevronDown size={15} />
-            </button>
-            {profileOpen && <div className="dash-profile-menu"><Link href="/dashboard/profile" onClick={() => setProfileOpen(false)}>Profile settings</Link><button onClick={logout}>Log out</button></div>}
-          </div>
         </header>
         <main className="dashboard-content">{children}</main>
       </div>
