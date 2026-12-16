@@ -71,11 +71,6 @@ export default function SiteHeader() {
         <nav className={navOpen ? "nav-links nav-open" : "nav-links"} id="site-navigation" aria-label="Main navigation">
           <Link className={pathname === "/" ? "active" : ""} href="/" onClick={closeMenus}>Home</Link>
           <Link className={pathname?.startsWith("/menu") ? "active" : ""} href="/menu" onClick={closeMenus}>Browse menu</Link>
-          {user && (
-            <Link className={pathname?.startsWith("/dashboard") ? "active" : ""} href={`/dashboard/${role}`} onClick={closeMenus}>
-              Dashboard
-            </Link>
-          )}
         </nav>
 
         <div className="nav-actions">
@@ -108,6 +103,7 @@ export default function SiteHeader() {
                       <strong>{displayName}</strong>
                       <span>{user.email ? `${user.email} · ` : ""}{role}</span>
                     </div>
+                    <Link role="menuitem" href={`/dashboard/${role}`} onClick={closeMenus}>Dashboard</Link>
                     <Link role="menuitem" href="/dashboard/profile" onClick={closeMenus}>Profile settings</Link>
                     <button role="menuitem" type="button" onClick={logout}>Sign out</button>
                   </div>

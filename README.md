@@ -78,7 +78,7 @@ Authorization/Cookie -> JWT verification -> authenticated user -> role middlewar
 
 ### Stripe premium subscription
 
-The vendor dashboard calls `POST /api/subscription/checkout` to create a Stripe Checkout Session and `POST /api/subscription/portal` to manage an existing subscription. Premium is activated only after verified webhook events; success and cancel pages never activate subscriptions directly.
+The vendor dashboard calls the same-origin `POST /api/checkout_sessions` route, which forwards the authenticated request to the Express `POST /api/subscription/checkout` endpoint. Stripe Checkout is created in subscription mode using the backend's active monthly `STRIPE_PRICE_ID`. The success page verifies the signed-in vendor's completed session; webhook events remain authoritative for renewals and cancellations.
 
 The Express backend verifies `STRIPE_WEBHOOK_SECRET` signatures at
 `POST /api/subscription/webhook`. Configure Stripe to send checkout completion,
@@ -107,9 +107,11 @@ PATCH  /api/admin/users/:id
 GET    /api/admin/menu
 GET    /api/admin/stats
 GET    /api/admin/transactions
+POST   /api/checkout_sessions
 POST   /api/subscription/checkout
 POST   /api/subscription/portal
 POST   /api/subscription/webhook
+POST   /payments/checkout-verify
 ```
 
 `POST /api/uploads/images` is a same-origin Next.js route that checks the user session and uploads the submitted image to ImgBB using the server-only `IMGBB_API_KEY`.

@@ -34,10 +34,11 @@ export default function SubscriptionPage() {
   async function upgrade() {
     setUpgrading(true);
     try {
-      const data = await apiFetch("/api/subscription/checkout", {
-        method: "POST",
-        authenticated: true,
-      });
+      const response = await fetch("/api/checkout_sessions", { method: "POST" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(data?.message || "Could not start Stripe checkout.");
+      }
       if (!data?.url) {
         throw new Error("Stripe did not return a checkout URL.");
       }
@@ -96,7 +97,7 @@ export default function SubscriptionPage() {
             <article className="plan-card premium-plan">
               <span className="recommended">Most popular</span>
               <p>Premium</p>
-              <h2>$19 <small>/ month</small></h2>
+              <h2>$25 <small>/ month</small></h2>
               <ul>
                 <li>Unlimited active menu items</li>
                 <li>Premium vendor badge</li>
